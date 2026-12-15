@@ -47,7 +47,6 @@ lmdred object-agent.zz object-agent
 - [CLI usage](#cli-usage)
 - [Drizzle syntax](#drizzle-syntax)
 - [Live preview in VS Code](#live-preview-in-vs-code)
-- [Drizzle syntax highlighting for VS Code](./vscode.md)
 - [Installation](#installation)
 - [Source and development](#source-and-development)
   - [Set up the source](#set-up-the-source)
@@ -58,7 +57,7 @@ lmdred object-agent.zz object-agent
 - [Developer guide](../../DEVELOPER.md)
 - [Contributing](../../CONTRIBUTING.md)
 - [Code of Conduct](../../CODE_OF_CONDUCT.md)
-- [Changelog](./CHANGELOG.md)
+- [Changelog](../../CHANGELOG.md)
 - [Roadmap](#roadmap)
 - [License](#license)
 
@@ -682,8 +681,8 @@ checksums, both installer scripts, and a combined `SHA256SUMS` file.
    `Cargo.toml`, syncs `Cargo.lock`, updates `CHANGELOG.md`, updates the
    default version in `scripts/install.sh` and `scripts/install.ps1`, and
    updates the versioned download URLs and installation commands in this README
-   and its [localized copies](../). Repository settings must allow GitHub
-   Actions to create pull requests.
+   and its [localized copies](../). Repository settings must allow
+   GitHub Actions to create pull requests.
 2. Review and merge the version-bump pull request into `main`. Tagging is
    intentionally left disabled in the bump workflow so the release tag is
    created only after the PR lands on `main`.

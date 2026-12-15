@@ -42,11 +42,11 @@ Tras instalar el compilador, ejecuta el comando en la carpeta del archivo. Se ge
 lmdred object-agent.zz object-agent
 ```
 
-[Instalación](#installation) · [Vista previa en VS Code](../../README.md#live-preview-in-vs-code) · [Guía de sintaxis de Drizzle](#drizzle-syntax)
+[Instalación](#installation) · [Vista previa en VS Code](#live-preview-in-vs-code) · [Guía de sintaxis de Drizzle](#drizzle-syntax)
 
 - [Uso de la CLI](#cli-usage)
 - [Sintaxis de Drizzle](#drizzle-syntax)
-- [Extensión Drizzle para VS Code](./vscode.md)
+- [Vista previa en vivo en VS Code](#live-preview-in-vs-code)
 - [Instalación](#installation)
 - [Código fuente y desarrollo](#source-and-development)
   - [Preparar el código fuente](#set-up-the-source)
@@ -57,7 +57,7 @@ lmdred object-agent.zz object-agent
 - [Guía de desarrollo](../../DEVELOPER.md)
 - [Guía de contribución](../../CONTRIBUTING.md)
 - [Código de conducta](../../CODE_OF_CONDUCT.md)
-- [Registro de cambios](./CHANGELOG.md)
+- [Registro de cambios](../../CHANGELOG.md)
 - [Hoja de ruta](#roadmap)
 - [Licencia](#license)
 
@@ -68,7 +68,7 @@ lmdred object-agent.zz object-agent
 Ejecuta el comando instalado desde cualquier directorio.
 
 ```text
-lmdred [input.zz] [output-stem]
+lmdred [--export-set] [input.zz] [output-stem]
 lmdred --help
 lmdred --version
 ```
@@ -79,6 +79,7 @@ lmdred --version
 | `output-stem` | Ruta de salida antes de añadir las extensiones `.png` y `.xml` | `output` en el directorio actual |
 | `-h`, `--help` | Mostrar la ayuda de la CLI |  |
 | `-V`, `--version` | Mostrar la versión del compilador, por ejemplo `lmdred 1.2.0` |  |
+| `--export-set` | Genera XML editable y tres tamaños de PNG |  |
 | `--` | Tratar los argumentos restantes como rutas de archivos |  |
 
 <a name="output-paths"></a>
@@ -109,9 +110,11 @@ lmdred -- "-file.zz" result
 
 El lienzo del PNG contiene las figuras, conexiones y etiquetas. El XML de mxGraph incluye figuras, conexiones y puntos de paso editables en diagrams.net/draw.io.
 
-Una compilación correcta muestra las dos rutas de salida y devuelve el estado `0`. Los fallos emiten un mensaje en el flujo de error estándar y devuelven `1`. Los errores de sintaxis y referencia indican archivo, línea y columna.
+Si `lmdred --help` muestra la opción `--export-set`, ejecuta `lmdred --export-set sample.zz my-diagram` para generar el XML y las variantes `my-diagram-compact.png`, `my-diagram-document.png` y `my-diagram-high.png`. Dentro de los límites habituales del lienzo, se renderizan a escalas de 1×, 2× y 4×, respectivamente. En diagramas muy grandes, las tres escalas se reducen proporcionalmente.
 
-Al guardar correctamente se sobrescriben las salidas ya existentes. El compilador comprueba que las rutas de salida no sustituyan al archivo fuente. Analiza y genera el diagrama antes de escribir. Un error del sistema de archivos durante el guardado puede dejar una sola salida escrita. Revisa el mensaje y vuelve a ejecutar tras corregir la ruta o los permisos.
+Una compilación correcta muestra las rutas de salida y devuelve el estado `0`. Los fallos emiten un mensaje en el flujo de error estándar y devuelven `1`. Los errores de sintaxis y referencia indican archivo, línea y columna.
+
+Al guardar correctamente se sobrescriben las salidas ya existentes. El compilador comprueba que las rutas de salida no sustituyan al archivo fuente. Analiza y genera el diagrama antes de escribir. Un error del sistema de archivos durante el guardado puede dejar solo parte de los archivos de salida escritos. Revisa el mensaje y vuelve a ejecutar tras corregir la ruta o los permisos.
 
 <a name="drizzle-syntax"></a>
 
@@ -356,11 +359,18 @@ La extensión de VS Code en `drizzle/` resalta archivos `.zz`, `.drizzle` y `.rd
 | `no system fonts found` | Instala una fuente sin serifa y vuelve a ejecutar el compilador. |
 | `link.exe not found` | Instala las herramientas de compilación de MSVC o ejecuta el comando GNU anterior. |
 
+<a name="live-preview-in-vs-code"></a>
+
+## Vista previa en vivo en VS Code
+
+La [extensión complementaria Lamda RED Preview](../../vscode-preview/) ejecuta `lmdred` al guardar un archivo Drizzle y muestra el PNG en el grupo de editores junto al archivo fuente. También guarda XML de mxGraph editable y tres tamaños de PNG en `lmdred-out/`, junto al archivo fuente. Usa **Export diagram** en la vista previa para exportar el contenido actual del editor antes de guardarlo. La vista previa usa la extensión de Drizzle para el resaltado de sintaxis. La guía de la extensión complementaria explica la configuración, los nombres de los archivos exportados, el comando de vista previa manual, el desarrollo y el empaquetado.
+[Publicar la vista previa junto con una actualización del compilador](../../vscode-preview/README.md#release-alongside-a-compiler-update).
+
 <a name="installation"></a>
 
 ## Instalación
 
-Los siguientes comandos descargan la versión `lmdred-v1.2.0` del compilador después de que el flujo de publicación suba los archivos.
+Los siguientes comandos instalan la versión `lmdred-v1.2.0` del compilador.
 
 Los instaladores seleccionan x64 o ARM64, descargan el archivo y su suma SHA-256, verifican el archivo e instalan `lmdred` en tu cuenta. Ejecuta de nuevo el instalador para actualizar o reparar la instalación.
 
@@ -606,7 +616,10 @@ git push origin lmdred-v1.2.0
 
 Al enviar esa etiqueta se activa [`.github/workflows/release-cli.yml`](../../.github/workflows/release-cli.yml), que comprueba que la etiqueta coincida con `Cargo.toml` y ambos instaladores y crea la versión tras superar todas las compilaciones. Publicar manualmente una versión de GitHub con la misma etiqueta también inicia el flujo y adjunta los archivos a esa versión. **Run workflow** genera artefactos descargables de Actions para la rama elegida.
 
-Si preparas una versión manualmente en lugar de usar el flujo **Version Bump**, actualiza `Cargo.toml`, `Cargo.lock`, `CHANGELOG.md`, la versión predeterminada de ambos instaladores y los comandos de instalación en los README antes de enviar la etiqueta correspondiente. Las etiquetas del compilador empiezan por `lmdred-v`. La extensión de VS Code usa etiquetas `drizzle-` y su propia versión en `drizzle/package.json`.
+Si preparas una versión manualmente en lugar de usar el flujo **Version Bump**, actualiza `Cargo.toml`, `Cargo.lock`, `CHANGELOG.md`, la versión predeterminada de ambos instaladores y los comandos de instalación en los README antes de fusionar los cambios y enviar la etiqueta correspondiente. Las etiquetas del compilador empiezan por `lmdred-v`. La extensión de VS Code usa etiquetas `drizzle-` y su propia versión en `drizzle/package.json`.
+
+Comprueba que Lamda RED Preview funciona con el nuevo compilador antes de decidir si vas a publicar una actualización de la extensión complementaria.
+[Pasos para publicar Lamda RED Preview](../../vscode-preview/README.md#release-alongside-a-compiler-update).
 
 <a name="roadmap"></a>
 

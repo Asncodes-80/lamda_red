@@ -42,11 +42,11 @@ Monitor __> Output : Obj2.attribute2\nState variable\nControl
 lmdred object-agent.zz object-agent
 ```
 
-[설치](#installation) · [VS Code 미리보기](../../README.md#live-preview-in-vs-code) · [Drizzle 문법 안내서](#drizzle-syntax)
+[설치](#installation) · [VS Code 미리보기](#live-preview-in-vs-code) · [Drizzle 문법 안내서](#drizzle-syntax)
 
 - [CLI 사용법](#cli-usage)
 - [Drizzle 문법](#drizzle-syntax)
-- [VS Code용 Drizzle 확장](./vscode.md)
+- [VS Code에서 실시간 미리보기](#live-preview-in-vs-code)
 - [설치](#installation)
 - [소스와 개발](#source-and-development)
   - [소스 준비](#set-up-the-source)
@@ -57,7 +57,7 @@ lmdred object-agent.zz object-agent
 - [개발자 가이드](../../DEVELOPER.md)
 - [기여 가이드](../../CONTRIBUTING.md)
 - [행동 강령](../../CODE_OF_CONDUCT.md)
-- [변경 내역](./CHANGELOG.md)
+- [변경 내역](../../CHANGELOG.md)
 - [로드맵](#roadmap)
 - [라이선스](#license)
 
@@ -68,7 +68,7 @@ lmdred object-agent.zz object-agent
 설치한 명령은 모든 디렉터리에서 호출할 수 있습니다.
 
 ```text
-lmdred [input.zz] [output-stem]
+lmdred [--export-set] [input.zz] [output-stem]
 lmdred --help
 lmdred --version
 ```
@@ -79,6 +79,7 @@ lmdred --version
 | `output-stem` | `.png` 및 `.xml` 확장자를 붙이기 전의 출력 경로 | 현재 디렉터리의 `output` |
 | `-h`, `--help` | 명령줄 도움말 표시 |  |
 | `-V`, `--version` | 컴파일러 버전 표시. 예를 들어 `lmdred 1.2.0` |  |
+| `--export-set` | 편집 가능한 XML과 세 가지 크기의 PNG를 생성합니다 |  |
 | `--` | 남은 인수를 파일 경로로 처리 |  |
 
 <a name="output-paths"></a>
@@ -109,9 +110,11 @@ lmdred -- "-file.zz" result
 
 PNG의 캔버스에는 모든 도형, 연결 및 레이블이 포함됩니다. mxGraph XML에는 diagrams.net/draw.io에서 편집할 수 있는 도형, 연결 및 경유점이 들어 있습니다.
 
-성공하면 출력 경로 두 개를 표시하고 상태 `0`으로 종료합니다. 실패하면 표준 오류에 메시지를 쓰고 상태 `1`로 종료합니다. 구문 및 참조 오류에는 파일, 줄 및 열이 표시됩니다.
+`lmdred --help`에 `--export-set` 옵션이 표시되면 `lmdred --export-set sample.zz my-diagram`을 실행해 XML과 `my-diagram-compact.png`, `my-diagram-document.png`, `my-diagram-high.png`를 생성합니다. 일반적인 캔버스 크기 제한 내에서는 각각 1×, 2×, 4× 배율로 렌더링합니다. 다이어그램이 매우 크면 세 배율을 같은 비율로 줄입니다.
 
-저장에 성공하면 선택한 위치에 있는 기존 출력 파일을 덮어씁니다. 컴파일러는 출력 경로가 소스 파일을 덮어쓰지 않는지 확인합니다. 두 파일을 쓰기 전에 파싱과 렌더링을 마칩니다. 파일 시스템 오류가 발생하면 출력 하나만 작성될 수 있습니다. 메시지를 확인하고 경로나 권한을 고친 뒤 다시 실행합니다.
+성공하면 출력 경로를 표시하고 상태 `0`으로 종료합니다. 실패하면 표준 오류에 메시지를 쓰고 상태 `1`로 종료합니다. 구문 및 참조 오류에는 파일, 줄 및 열이 표시됩니다.
+
+저장에 성공하면 선택한 위치에 있는 기존 출력 파일을 덮어씁니다. 컴파일러는 출력 경로가 소스 파일을 덮어쓰지 않는지 확인합니다. 출력 파일을 쓰기 전에 파싱과 렌더링을 마칩니다. 파일 시스템 오류가 발생하면 일부 출력 파일만 작성될 수 있습니다. 메시지를 확인하고 경로나 권한을 고친 뒤 다시 실행합니다.
 
 <a name="drizzle-syntax"></a>
 
@@ -356,11 +359,18 @@ Recover __> Login [zigzag] via right : A non-user might gain access
 | `no system fonts found` | 산세리프 글꼴을 설치하고 컴파일러를 다시 실행합니다. |
 | `link.exe not found` | MSVC 빌드 도구를 설치하거나 위 GNU 명령을 실행합니다. |
 
+<a name="live-preview-in-vs-code"></a>
+
+## VS Code에서 실시간 미리보기
+
+[Lamda RED Preview 확장](../../vscode-preview/)은 Drizzle 파일을 저장할 때 `lmdred`를 실행하고 소스 파일 옆 편집기 그룹에 PNG를 표시합니다. 편집 가능한 mxGraph XML과 세 가지 크기의 PNG를 소스 파일 옆 `lmdred-out/` 폴더에 저장합니다. 저장 전에 현재 편집기 내용을 내보내려면 미리보기의 **Export diagram**을 사용합니다. 미리보기의 구문 강조에는 기존 Drizzle 확장을 사용합니다. 미리보기 확장 가이드에는 설정, 내보낸 파일의 이름, 수동 미리보기 명령, 개발 및 패키징 방법이 나와 있습니다.
+[컴파일러 업데이트와 함께 미리보기 확장 릴리스하기](../../vscode-preview/README.md#release-alongside-a-compiler-update).
+
 <a name="installation"></a>
 
 ## 설치
 
-릴리스 워크플로가 파일을 업로드한 뒤 아래 명령으로 컴파일러 릴리스 `lmdred-v1.2.0`를 다운로드할 수 있습니다.
+아래 명령은 컴파일러 릴리스 `lmdred-v1.2.0`을 설치합니다.
 
 설치 프로그램은 x64 또는 ARM64를 선택하고 압축 파일과 SHA-256 체크섬을 다운로드해 검증한 뒤 사용자 계정에 `lmdred`를 설치합니다. 업그레이드하거나 설치를 복구하려면 다시 실행합니다.
 
@@ -594,7 +604,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\package-releas
 릴리스 워크플로는 Windows, macOS, Linux의 x64와 ARM64용 네이티브 바이너리를 빌드하고 테스트합니다. 플랫폼별 압축 파일, SHA-256 체크섬, 두 설치 스크립트 및 통합 `SHA256SUMS` 파일을 업로드합니다.
 
 1. 저장소의 **Actions** 탭에서 **Version Bump** 워크플로([`.github/workflows/version-bump.yml`](../../.github/workflows/version-bump.yml))를 실행하고 `patch`, `minor`, 또는 `major`를 선택합니다. 이 워크플로는 `Cargo.toml` 버전을 올리고, `Cargo.lock`을 동기화하며, `CHANGELOG.md`를 갱신하고, `scripts/install.sh` 및 `scripts/install.ps1`의 기본 버전과 이 README 및 [다국어 README](../)의 버전 지정 다운로드 URL과 설치 명령을 갱신하는 Pull Request를 생성합니다. 저장소 설정에서 GitHub Actions의 Pull Request 생성이 허용되어 있어야 합니다.
-2. 버전 올리기 Pull Request를 검토한 뒤 `main`에 병합합니다. 버전 올리기 워크플로에서는 병합 후에만 태그를 생성하도록 태그 지정이 의도적으로 비활성화되어 있습니다.
+2. 버전 올리기 Pull Request를 검토한 뒤 `main`에 병합합니다. 버전 올리기 워크플로에서는 `main`에 병합된 후에만 태그를 생성하도록 태그 지정이 의도적으로 비활성화되어 있습니다.
 3. PR 병합 후 로컬 `main`을 최신화하고 `Cargo.toml`과 일치하는 `lmdred-v<version>` 태그를 병합된 릴리스 커밋에 생성해 푸시합니다:
 
 ```sh
@@ -606,7 +616,10 @@ git push origin lmdred-v1.2.0
 
 이 태그를 푸시하면 [`.github/workflows/release-cli.yml`](../../.github/workflows/release-cli.yml)이 실행되어 태그와 `Cargo.toml` 및 두 설치 스크립트의 일치를 검증하고 모든 빌드가 통과한 후 컴파일러 릴리스를 생성합니다. 같은 컴파일러 태그로 GitHub 릴리스를 수동 게시해도 워크플로가 시작되며 해당 릴리스에 파일을 첨부합니다. **Run workflow** 버튼은 선택한 브랜치의 다운로드 가능한 Actions 아티팩트를 빌드합니다.
 
-**Version Bump** 워크플로 대신 수동으로 릴리스를 준비할 때는 태그를 푸시하기 전에 `Cargo.toml`, `Cargo.lock`, `CHANGELOG.md`, 두 설치 프로그램의 기본 버전, README의 버전 지정 설치 명령을 갱신하세요. 컴파일러 태그의 접두사는 `lmdred-v`입니다. VS Code 확장은 `drizzle-` 태그와 `drizzle/package.json`의 독립된 버전을 사용합니다.
+**Version Bump** 워크플로 대신 수동으로 릴리스를 준비할 때는 변경 사항을 병합하고 일치하는 태그를 푸시하기 전에 `Cargo.toml`, `Cargo.lock`, `CHANGELOG.md`, 두 설치 프로그램의 기본 버전, README의 버전 지정 설치 명령을 갱신하세요. 컴파일러 태그의 접두사는 `lmdred-v`입니다. VS Code 확장은 `drizzle-` 태그와 `drizzle/package.json`의 독립된 버전을 사용합니다.
+
+미리보기 확장 업데이트를 게시할지 결정하기 전에 Lamda RED Preview가 새 컴파일러에서 작동하는지 확인합니다.
+[Lamda RED Preview 릴리스 절차](../../vscode-preview/README.md#release-alongside-a-compiler-update).
 
 <a name="roadmap"></a>
 

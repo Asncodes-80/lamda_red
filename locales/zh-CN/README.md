@@ -42,11 +42,11 @@ Monitor __> Output : Obj2.attribute2\nState variable\nControl
 lmdred object-agent.zz object-agent
 ```
 
-[安装](#installation) · [在 VS Code 中预览](../../README.md#live-preview-in-vs-code) · [阅读 Drizzle 语法](#drizzle-syntax)
+[安装](#installation) · [在 VS Code 中预览](#live-preview-in-vs-code) · [阅读 Drizzle 语法](#drizzle-syntax)
 
 - [命令行用法](#cli-usage)
 - [Drizzle 语法](#drizzle-syntax)
-- [Drizzle VS Code 扩展](./vscode.md)
+- [在 VS Code 中实时预览](#live-preview-in-vs-code)
 - [安装](#installation)
 - [源码与开发](#source-and-development)
   - [准备源码](#set-up-the-source)
@@ -57,7 +57,7 @@ lmdred object-agent.zz object-agent
 - [开发指南](../../DEVELOPER.md)
 - [贡献指南](../../CONTRIBUTING.md)
 - [行为准则](../../CODE_OF_CONDUCT.md)
-- [更新日志](./CHANGELOG.md)
+- [更新日志](../../CHANGELOG.md)
 - [路线图](#roadmap)
 - [许可证](#license)
 
@@ -68,7 +68,7 @@ lmdred object-agent.zz object-agent
 可在任何目录运行已安装的命令。
 
 ```text
-lmdred [input.zz] [output-stem]
+lmdred [--export-set] [input.zz] [output-stem]
 lmdred --help
 lmdred --version
 ```
@@ -79,6 +79,7 @@ lmdred --version
 | `output-stem` | 未附加 `.png` 和 `.xml` 扩展名的输出路径 | 当前目录中的 `output` |
 | `-h`, `--help` | 显示命令行帮助 |  |
 | `-V`, `--version` | 显示编译器版本，例如 `lmdred 1.2.0` |  |
+| `--export-set` | 写入可编辑的 XML 和三种尺寸的 PNG |  |
 | `--` | 将后续参数作为文件路径处理 |  |
 
 <a name="output-paths"></a>
@@ -109,9 +110,11 @@ lmdred -- "-file.zz" result
 
 PNG 画布包含所有图形、连线及标签。mxGraph XML 包含可在 diagrams.net/draw.io 中编辑的图形、连线和路径控制点。
 
-成功时会打印两个输出路径，并以状态码 `0` 退出。失败时将错误写入标准错误流，以状态码 `1` 退出。语法和引用错误会报告文件、行与列。
+如果 `lmdred --help` 列出了 `--export-set`，请运行 `lmdred --export-set sample.zz my-diagram`，以生成 XML 和 `my-diagram-compact.png`、`my-diagram-document.png`、`my-diagram-high.png`。在通常的画布尺寸限制内，这三种 PNG 分别以 1×、2× 和 4× 渲染。图表非常大时，三个缩放倍率会按相同比例降低。
 
-成功写入会覆盖目标路径上的现有输出。编译器检查输出不会覆盖源文件，并在写入任一输出之前完成解析和渲染。保存时发生文件系统错误，可能只写入其中一个输出。请检查错误消息，修复路径或权限后重试。
+成功时会打印输出路径，并以状态码 `0` 退出。失败时将错误写入标准错误流，以状态码 `1` 退出。语法和引用错误会报告文件、行与列。
+
+成功写入会覆盖目标路径上的现有输出。编译器检查输出不会覆盖源文件，并在写入任何输出文件之前完成解析和渲染。保存时发生文件系统错误，可能只写入部分输出文件。请检查错误消息，修复路径或权限后重试。
 
 <a name="drizzle-syntax"></a>
 
@@ -356,11 +359,18 @@ Recover __> Login [zigzag] via right : A non-user might gain access
 | `no system fonts found` | 安装无衬线字体并重新运行编译器。 |
 | `link.exe not found` | 安装 MSVC 生成工具，或使用上述 GNU 命令。 |
 
+<a name="live-preview-in-vs-code"></a>
+
+## 在 VS Code 中实时预览
+
+[Lamda RED Preview 配套扩展](../../vscode-preview/) 会在保存 Drizzle 文件时运行 `lmdred`，并在源文件旁的编辑器组中显示 PNG。它还会把可编辑的 mxGraph XML 和三种尺寸的 PNG 保存到源文件旁的 `lmdred-out/` 目录。要在保存前导出编辑器中的当前内容，请点击预览中的 **Export diagram**。预览使用现有的 Drizzle 扩展提供语法高亮。配套扩展指南介绍了设置方法、导出文件名、手动预览命令以及开发和打包流程。
+[随编译器更新一起发布预览扩展](../../vscode-preview/README.md#release-alongside-a-compiler-update).
+
 <a name="installation"></a>
 
 ## 安装
 
-发布工作流上传文件后，以下命令会下载编译器版本 `lmdred-v1.2.0`。
+以下命令会安装编译器版本 `lmdred-v1.2.0`。
 
 安装程序会选择 x64 或 ARM64，下载归档和 SHA-256 校验值，验证归档，并在当前用户账户下安装 `lmdred`。重新运行安装程序即可升级或修复。
 
@@ -606,7 +616,10 @@ git push origin lmdred-v1.2.0
 
 推送该标签会触发 [`.github/workflows/release-cli.yml`](../../.github/workflows/release-cli.yml)，工作流会校验标签是否与 `Cargo.toml` 及两个安装脚本一致，并在所有构建通过后创建编译器发行版。在 GitHub 上使用同一标签手动发布也会启动工作流并附加产物。**Run workflow** 按钮为所选分支构建可下载的 Actions 产物。
 
-如果手动准备发布而不使用 **Version Bump** 工作流，请在推送对应标签前更新 `Cargo.toml`、`Cargo.lock`、`CHANGELOG.md`、两个安装脚本的默认版本以及 README 中带版本号的安装命令。编译器标签以 `lmdred-v` 开头。VS Code 扩展使用 `drizzle-` 标签和 `drizzle/package.json` 中独立的版本号。
+如果手动准备发布而不使用 **Version Bump** 工作流，请在合并更改和推送对应标签前更新 `Cargo.toml`、`Cargo.lock`、`CHANGELOG.md`、两个安装脚本的默认版本以及 README 中带版本号的安装命令。编译器标签以 `lmdred-v` 开头。VS Code 扩展使用 `drizzle-` 标签和 `drizzle/package.json` 中独立的版本号。
+
+请先验证 Lamda RED Preview 能与新编译器配合使用，再决定是否发布配套扩展更新。
+[Lamda RED Preview 发布步骤](../../vscode-preview/README.md#release-alongside-a-compiler-update).
 
 <a name="roadmap"></a>
 

@@ -42,11 +42,11 @@ Derleyiciyi kurduktan sonra komutu dosyanın dizininde çalıştırın. `object-
 lmdred object-agent.zz object-agent
 ```
 
-[Kurulum](#installation) · [VS Code önizlemesi](../../README.md#live-preview-in-vs-code) · [Drizzle sözdizimi kılavuzu](#drizzle-syntax)
+[Kurulum](#installation) · [VS Code önizlemesi](#live-preview-in-vs-code) · [Drizzle sözdizimi kılavuzu](#drizzle-syntax)
 
 - [CLI kullanımı](#cli-usage)
 - [Drizzle sözdizimi](#drizzle-syntax)
-- [VS Code için Drizzle uzantısı](./vscode.md)
+- [VS Code’da canlı önizleme](#live-preview-in-vs-code)
 - [Kurulum](#installation)
 - [Kaynak kod ve geliştirme](#source-and-development)
   - [Kaynak kodu hazırlama](#set-up-the-source)
@@ -57,7 +57,7 @@ lmdred object-agent.zz object-agent
 - [Geliştirici kılavuzu](../../DEVELOPER.md)
 - [Katkı kılavuzu](../../CONTRIBUTING.md)
 - [Davranış kuralları](../../CODE_OF_CONDUCT.md)
-- [Değişiklik günlüğü](./CHANGELOG.md)
+- [Değişiklik günlüğü](../../CHANGELOG.md)
 - [Yol haritası](#roadmap)
 - [Lisans](#license)
 
@@ -68,7 +68,7 @@ lmdred object-agent.zz object-agent
 Kurulu komutu herhangi bir dizinden çalıştırabilirsiniz.
 
 ```text
-lmdred [input.zz] [output-stem]
+lmdred [--export-set] [input.zz] [output-stem]
 lmdred --help
 lmdred --version
 ```
@@ -79,6 +79,7 @@ lmdred --version
 | `output-stem` | `.png` ve `.xml` uzantıları eklenmeden önceki çıktı yolu | Geçerli dizindeki `output` |
 | `-h`, `--help` | Komut satırı yardımını yazdırır |  |
 | `-V`, `--version` | Derleyici sürümünü yazdırır, örneğin `lmdred 1.2.0` |  |
+| `--export-set` | Düzenlenebilir XML ve üç boyutta PNG yazar |  |
 | `--` | Kalan argümanları dosya yolu olarak işler |  |
 
 <a name="output-paths"></a>
@@ -109,9 +110,11 @@ lmdred -- "-file.zz" result
 
 PNG tuvali şekilleri, bağlantıları ve etiketleri içine alır. mxGraph XML, diagrams.net/draw.io için düzenlenebilir şekiller, bağlantılar ve ara noktalar içerir.
 
-Derleme başarılıysa iki çıktı yolu yazdırılır ve çıkış durumu `0` olur. Hatalar standart hata akışına yazılır ve durum `1` olur. Sözdizimi ve başvuru hataları dosya, satır ve sütun bilgisi içerir.
+`lmdred --help` çıktısında `--export-set` seçeneği varsa XML dosyasını ve `my-diagram-compact.png`, `my-diagram-document.png` ve `my-diagram-high.png` dosyalarını üretmek için `lmdred --export-set sample.zz my-diagram` komutunu çalıştırın. Normal tuval sınırları içinde bu görseller sırasıyla 1×, 2× ve 4× ölçeklerinde oluşturulur. Çok büyük diyagramlarda üç ölçek de orantılı olarak küçültülür.
 
-Yazma başarılı olduğunda var olan çıktı dosyaları üzerine yazılır. Derleyici bir çıktı yolunun kaynak dosyanın yerini almamasını sağlar. İki çıktı yazılmadan önce ayrıştırma ve çizim biter. Kayıt sırasında dosya sistemi hatası olursa çıktılardan biri yazılmış olabilir. Hata iletisini inceleyip yol veya izinleri düzelttikten sonra yeniden çalıştırın.
+Derleme başarılıysa çıktı yolları yazdırılır ve çıkış durumu `0` olur. Hatalar standart hata akışına yazılır ve durum `1` olur. Sözdizimi ve başvuru hataları dosya, satır ve sütun bilgisi içerir.
+
+Yazma başarılı olduğunda var olan çıktı dosyaları üzerine yazılır. Derleyici bir çıktı yolunun kaynak dosyanın yerini almamasını sağlar. Ayrıştırma ve çizim, çıktı dosyaları yazılmadan önce tamamlanır. Kaydetme sırasında dosya sistemi hatası olursa çıktı dosyalarının yalnızca bir kısmı yazılmış olabilir. Hata iletisini inceleyip yol veya izinleri düzelttikten sonra yeniden çalıştırın.
 
 <a name="drizzle-syntax"></a>
 
@@ -356,11 +359,18 @@ Düz ve kesikli çizgiler, ölçüm ve komutlar için ayrı oklar, eylem elipsi 
 | `no system fonts found` | Bir sans-serif yazı tipi kurup derleyiciyi yeniden çalıştırın. |
 | `link.exe not found` | MSVC derleme araçlarını yükleyin veya yukarıdaki GNU komutunu çalıştırın. |
 
+<a name="live-preview-in-vs-code"></a>
+
+## VS Code’da canlı önizleme
+
+[Lamda RED Preview uzantısı](../../vscode-preview/) bir Drizzle dosyasını kaydettiğinizde `lmdred` komutunu çalıştırır ve PNG’yi kaynak dosyanın yanındaki düzenleyici grubunda gösterir. Düzenlenebilir mxGraph XML dosyasını ve üç boyuttaki PNG’yi de kaynak dosyanın yanındaki `lmdred-out/` klasörüne kaydeder. Düzenleyicideki mevcut içeriği kaydetmeden dışa aktarmak için önizlemede **Export diagram** düğmesini kullanın. Önizleme, sözdizimi vurgulaması için mevcut Drizzle uzantısını kullanır. Uzantının kılavuzu kurulumu, çıktı dosyalarının adlarını, elle önizleme komutunu, geliştirmeyi ve paketlemeyi açıklar.
+[Önizleme uzantısını derleyici güncellemesiyle birlikte yayımlama](../../vscode-preview/README.md#release-alongside-a-compiler-update).
+
 <a name="installation"></a>
 
 ## Kurulum
 
-Aşağıdaki komutlar, iş akışı dosyaları yükledikten sonra `lmdred-v1.2.0` derleyici sürümünü indirir.
+Aşağıdaki komutlar `lmdred-v1.2.0` derleyici sürümünü kurar.
 
 Kurucular x64 veya ARM64 mimarisini seçer, arşivi ve SHA-256 toplamını indirip doğrular ve `lmdred` aracını kullanıcı hesabına kurar. Yükseltmek veya kurulumu onarmak için kurucuyu yeniden çalıştırın.
 
@@ -606,7 +616,10 @@ git push origin lmdred-v1.2.0
 
 Bu etiketi göndermek [`.github/workflows/release-cli.yml`](../../.github/workflows/release-cli.yml) iş akışını tetikler; iş akışı etiketi `Cargo.toml` ve iki kurucuyla doğrular ve tüm derlemeler başarılı olduğunda derleyici sürümünü oluşturur. Aynı etiketle elle GitHub sürümü yayımlamak da iş akışını başlatır ve dosyaları o sürüme ekler. **Run workflow** düğmesi seçilen dal için indirilebilir Actions çıktıları oluşturur.
 
-**Version Bump** iş akışı yerine sürümü elle hazırlıyorsanız eşleşen etiketi göndermeden önce `Cargo.toml`, `Cargo.lock`, `CHANGELOG.md`, iki kurucunun varsayılan sürümünü ve README'lerdeki sürüme bağlı kurulum komutlarını güncelleyin. Derleyici etiketleri `lmdred-v` önekini taşır. VS Code uzantısı `drizzle-` etiketlerini ve `drizzle/package.json` içindeki kendi sürümünü kullanır.
+**Version Bump** iş akışı yerine sürümü elle hazırlıyorsanız değişiklikleri birleştirmeden ve eşleşen etiketi göndermeden önce `Cargo.toml`, `Cargo.lock`, `CHANGELOG.md`, iki kurucunun varsayılan sürümünü ve README'lerdeki sürüme bağlı kurulum komutlarını güncelleyin. Derleyici etiketleri `lmdred-v` önekini taşır. VS Code uzantısı `drizzle-` etiketlerini ve `drizzle/package.json` içindeki kendi sürümünü kullanır.
+
+Önizleme uzantısının güncellemesini yayımlamaya karar vermeden önce Lamda RED Preview’un yeni derleyiciyle çalıştığını doğrulayın.
+[Lamda RED Preview yayımlama adımları](../../vscode-preview/README.md#release-alongside-a-compiler-update).
 
 <a name="roadmap"></a>
 
